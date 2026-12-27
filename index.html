@@ -51,8 +51,10 @@ const hourly=(v,ms)=>ms<1e4?'-':short(v*36e5/ms)
 const num=(label,value,cls)=>{const d=el('div');d.append(el('b',value,cls),el('span',label,'dim'));return d}
 const sign=v=>v<0?'bad':'good'
 const done=t=>Object.entries(t).filter(([,v])=>v).map(([k,v])=>v.toLocaleString()+' '+k.toLowerCase()).join(', ')||'-'
+// Older runs do not have it worked out.
+const perHour=s=>s.hourly===undefined?hourly(s.profit,s.worked):s.worked<1e4?'-':short(s.hourly)
 function numbers(s){
-  const out=[num('worked',time(s.worked)),num('profit',short(s.profit),sign(s.profit)),num('profit per hour',hourly(s.profit,s.worked),sign(s.profit)),num('coins',short(s.coins)),num('items',short(s.itemsWorth)),...(s.setWorth?[num('armor set',short(s.setWorth))]:[])]
+  const out=[num('worked',time(s.worked)),num('profit',short(s.profit),sign(s.profit)),num('profit per hour',perHour(s),sign(s.profit)),num('coins',short(s.coins)),num('items',short(s.itemsWorth)),...(s.setWorth?[num('armor set',short(s.setWorth)),num('armor set per hour',hourly(s.setWorth,s.worked))]:[])]
   for(const[k,v]of Object.entries(s.tally)){out.push(num(k.toLowerCase(),v.toLocaleString()),num(k.toLowerCase()+' per hour',hourly(v,s.worked)))}
   for(const[k,v]of Object.entries(s.xp||{}))out.push(num(k+' XP per hour',hourly(v,s.worked)))
   return out
@@ -104,14 +106,14 @@ async function sessions(){
   const rows=[]
   for(const s of all){
     const r=el('tr');r.tabIndex=0
-    r.append(el('td',new Date(s.startedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})),el('td',s.title),el('td',time(s.worked),'n'),el('td',done(s.tally),'n'),el('td',short(s.profit),'n '+sign(s.profit)),el('td',hourly(s.profit,s.worked),'n'),el('td',s.alarms,'n'+(s.alarms?' bad':'')))
+    r.append(el('td',new Date(s.startedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})),el('td',s.title),el('td',time(s.worked),'n'),el('td',done(s.tally),'n'),el('td',short(s.profit),'n '+sign(s.profit)),el('td',perHour(s),'n'),el('td',s.alarms,'n'+(s.alarms?' bad':'')))
     r.onclick=()=>open(s);r.onkeydown=e=>{if(e.key==='Enter')open(s)}
     rows.push(r)
   }
   if(!rows.length){const r=el('tr'),d=el('td','No finished sessions yet.','dim');d.colSpan=7;r.append(d);rows.push(r)}
   $('rows').replaceChildren(...rows)
   const sum=k=>all.reduce((a,s)=>a+s[k],0),p=sum('profit'),w=sum('worked')
-  $('total').replaceChildren(num('sessions',all.length),num('worked',time(w)),num('profit',short(p),sign(p)),num('profit per hour',hourly(p,w)),num('alarms',sum('alarms')))
+  $('total').replaceChildren(num('sessions',all.length),num('worked',time(w)),num('profit',short(p),sign(p)),num('profit per hour',hourly(p-all.reduce((a,s)=>a+(s.rewards||0),0),w)),num('alarms',sum('alarms')))
 }
 function open(s){
   const card=el('section',undefined,'card');card.append(el('div',s.title+', '+new Date(s.startedAt).toLocaleString()));const n=el('div',undefined,'nums');n.append(...numbers(s));card.append(n)
