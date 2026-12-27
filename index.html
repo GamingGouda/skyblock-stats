@@ -52,7 +52,7 @@ const num=(label,value,cls)=>{const d=el('div');d.append(el('b',value,cls),el('s
 const sign=v=>v<0?'bad':'good'
 const done=t=>Object.entries(t).filter(([,v])=>v).map(([k,v])=>v.toLocaleString()+' '+k.toLowerCase()).join(', ')||'-'
 function numbers(s){
-  const out=[num('worked',time(s.worked)),num('profit',short(s.profit),sign(s.profit)),num('profit per hour',hourly(s.profit,s.worked),sign(s.profit)),num('coins',short(s.coins)),num('items',short(s.itemsWorth))]
+  const out=[num('worked',time(s.worked)),num('profit',short(s.profit),sign(s.profit)),num('profit per hour',hourly(s.profit,s.worked),sign(s.profit)),num('coins',short(s.coins)),num('items',short(s.itemsWorth)),...(s.setWorth?[num('armor set',short(s.setWorth))]:[])]
   for(const[k,v]of Object.entries(s.tally)){out.push(num(k.toLowerCase(),v.toLocaleString()),num(k.toLowerCase()+' per hour',hourly(v,s.worked)))}
   for(const[k,v]of Object.entries(s.xp||{}))out.push(num(k+' XP per hour',hourly(v,s.worked)))
   return out
