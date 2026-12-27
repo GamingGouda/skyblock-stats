@@ -57,12 +57,15 @@ function numbers(s){
   for(const[k,v]of Object.entries(s.xp||{}))out.push(num(k+' XP per hour',hourly(v,s.worked)))
   return out
 }
+// Drops that come all the time. They still count as profit.
+const COMMON=/^RARE DROP! (Crystal Fragment|Enchanted Ender Pearl|Enchanted Obsidian)( \(.*)?$/
 function lists(s){
   const cols=el('div',undefined,'cols')
   const items=el('div');items.append(el('h2','Items gained and used'));const ul=el('ul');for(const i of s.items)ul.append(el('li',i));if(!s.items.length)ul.append(el('li','Nothing the bazaar trades yet','dim'));items.append(ul)
   const ev=el('div');ev.append(el('h2','Drops'));const ol=el('ul')
-  for(const e of [...s.events].reverse()){const li=el('li');li.append(el('time',new Date(e.at).toLocaleTimeString()),document.createTextNode(e.text));ol.append(li)}
-  if(!s.events.length)ol.append(el('li','No rare drops yet','dim'))
+  const drops=s.events.filter(e=>!COMMON.test(e.text))
+  for(const e of drops.reverse()){const li=el('li');li.append(el('time',new Date(e.at).toLocaleTimeString()),document.createTextNode(e.text));ol.append(li)}
+  if(!drops.length)ol.append(el('li','No rare drops yet','dim'))
   ev.append(ol);cols.append(items,ev);return cols
 }
 const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]
