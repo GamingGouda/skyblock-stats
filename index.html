@@ -58,7 +58,7 @@ function numbers(s){
   return out
 }
 // Drops that come all the time. They still count as profit.
-const COMMON=/^RARE DROP! (Crystal Fragment|Enchanted Ender Pearl|Enchanted Obsidian)( \(.*)?$/
+const COMMON=/^RARE DROP! (Crystal Fragment|Enchanted Ender Pearl|Enchanted Obsidian|Enchanted End Stone)( \(.*)?$/
 function lists(s){
   const cols=el('div',undefined,'cols')
   const items=el('div');items.append(el('h2','Items gained and used'));const ul=el('ul');for(const i of s.items)ul.append(el('li',i));if(!s.items.length)ul.append(el('li','Nothing the bazaar trades yet','dim'));items.append(ul)
